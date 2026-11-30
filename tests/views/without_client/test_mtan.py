@@ -28,7 +28,7 @@ def test_mtan_view_submit(pg_config, mtan_tool, user):
     pg_config.add_route('home', '/')
     tan = mtan_tool.create_tan(user, '127.0.0.1')
     request = DummyRequest()
-    request.remote_addr = '127.0.0.2'
+    request.client_addr = '127.0.0.2'
     request.session['mtan_user'] = user.id
     request.POST['mtan'] = tan
     response = mtan_view(request)
@@ -44,7 +44,7 @@ def test_mtan_view_submit_case_insensitive(pg_config, mtan_tool, user):
     pg_config.add_route('home', '/')
     tan = mtan_tool.create_tan(user, '127.0.0.1')
     request = DummyRequest()
-    request.remote_addr = '127.0.0.2'
+    request.client_addr = '127.0.0.2'
     request.session['mtan_user'] = user.id
     request.POST['mtan'] = tan.lower()
     response = mtan_view(request)
@@ -54,7 +54,7 @@ def test_mtan_view_submit_case_insensitive(pg_config, mtan_tool, user):
 
 def test_mtan_view_submit_invalid_tan(mtan_tool, user, caplog):
     request = DummyRequest()
-    request.remote_addr = '127.0.0.2'
+    request.client_addr = '127.0.0.2'
     request.session['mtan_user'] = user.id
     request.POST['mtan'] = 'test'
     data = mtan_view(request)
@@ -69,7 +69,7 @@ def test_mtan_view_invalid_session(mtan_tool, user, caplog):
     tan = mtan_tool.create_tan(user, '127.0.0.1')
     assert mtan_tool.verify(user.id, tan) == user
     request = DummyRequest()
-    request.remote_addr = '127.0.0.3'
+    request.client_addr = '127.0.0.3'
     request.session['mtan_user'] = str(uuid4())
     request.POST['mtan'] = tan
     data = mtan_view(request)
@@ -85,7 +85,7 @@ def test_mtan_view_expired(mtan_tool, user, caplog):
     tan_obj.expire()
 
     request = DummyRequest()
-    request.remote_addr = '127.0.0.3'
+    request.client_addr = '127.0.0.3'
     request.session['mtan_user'] = user.id
     request.POST['mtan'] = tan
     data = mtan_view(request)

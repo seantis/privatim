@@ -67,7 +67,7 @@ def login_view(request: IRequest) -> RenderDataOrRedirect:
 
                 mtan_tool = MTanTool(session)
                 tan = mtan_tool.create_tan(
-                    user, request.remote_addr or '0.0.0.0'  # nosec
+                    user, request.client_addr or '0.0.0.0'  # nosec
                 )
 
                 content = _(
